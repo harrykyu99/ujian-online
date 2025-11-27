@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latihan Soal TKA SMP 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #F0F9FF; /* Light Blue Background */
+        }
+        .option-card {
+            transition: all 0.2s ease;
+        }
+        .option-card:hover:not(.disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3B82F6;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-3xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="bg-blue-600 text-white p-2 rounded-lg font-bold text-xl">TKA</div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight text-slate-700">Simulasi SMP 2025</h1>
+                    <p class="text-xs text-slate-500">Literasi, Numerasi, Sains, & Sosial</p>
+                </div>
+            </div>
+            <div id="timer-display" class="hidden bg-amber-100 text-amber-800 px-3 py-1 rounded-full font-mono font-bold text-sm border border-amber-200">
+                00:00
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow p-4 md:p-6 flex items-center justify-center">
+        
+        <!-- WELCOME SCREEN -->
+        <div id="start-screen" class="max-w-2xl w-full bg-white rounded-3xl shadow-xl p-8 text-center fade-in">
+            <div class="mb-6 inline-block bg-blue-100 p-4 rounded-full">
+                <span class="text-4xl">🎓</span>
+            </div>
+            <h2 class="text-3xl font-extrabold text-slate-800 mb-4">Siap Menguji Kemampuan?</h2>
+            <p class="text-slate-600 mb-8 text-lg">
+                Latihan ini terdiri dari <strong>10 Soal</strong> campuran yang mencakup materi Literasi, Numerasi, Sains, dan Sosial.
+                <br><br>
+                <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-sm font-bold">Tips:</span> Baca soal dengan teliti dan pahami pembahasannya setelah menjawab.
+            </p>
+            <button onclick="startQuiz()" class="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-10 rounded-xl shadow-lg transform transition hover:scale-105">
+                Mulai Tes Sekarang 🚀
+            </button>
+        </div>
+
+        <!-- QUIZ SCREEN -->
+        <div id="quiz-screen" class="hidden max-w-2xl w-full">
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between text-sm font-bold text-slate-500 mb-2">
+                    <span id="question-counter">Soal 1/10</span>
+                    <span id="score-counter" class="text-blue-600">Skor: 0</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                    <div id="progress-bar" class="bg-blue-500 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden fade-in">
+                <!-- Question Text -->
+                <div class="p-6 md:p-8 bg-slate-50 border-b border-slate-100">
+                    <span id="subject-tag" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-700 mb-3">NUMERASI</span>
+                    <h3 id="question-text" class="text-xl md:text-2xl font-bold text-slate-800 leading-snug">
+                        <!-- Soal akan muncul di sini -->
+                    </h3>
+                </div>
+
+                <!-- Options -->
+                <div id="options-container" class="p-6 space-y-3">
+                    <!-- Opsi jawaban akan di-generate di sini -->
+                </div>
+
+                <!-- Feedback / Rationale Area (Hidden initially) -->
+                <div id="feedback-area" class="hidden bg-slate-50 p-6 border-t border-slate-200">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="text-2xl">💡</div>
+                        <div>
+                            <h4 id="feedback-title" class="font-bold text-slate-800 mb-1">Pembahasan:</h4>
+                            <p id="feedback-text" class="text-slate-600 text-sm leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <button id="next-btn" onclick="nextQuestion()" class="mt-4 w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                        Lanjut ke Soal Berikutnya &rarr;
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULT SCREEN -->
+        <div id="result-screen" class="hidden max-w-2xl w-full bg-white rounded-3xl shadow-xl p-8 text-center fade-in">
+            <div class="mb-6">
+                <div class="relative w-40 h-40 mx-auto flex items-center justify-center rounded-full border-8 border-blue-100">
+                    <div class="text-center">
+                        <span id="final-score" class="block text-5xl font-black text-blue-600">0</span>
+                        <span class="text-sm text-slate-400 font-bold">DARI 100</span>
+                    </div>
+                </div>
+            </div>
+            
+            <h2 id="result-title" class="text-2xl font-bold text-slate-800 mb-2">Luar Biasa!</h2>
+            <p id="result-message" class="text-slate-600 mb-8">Kamu telah menyelesaikan latihan soal TKA.</p>
+
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="bg-green-50 p-4 rounded-xl border border-green-100">
+                    <span class="block text-2xl font-bold text-green-600" id="correct-count">0</span>
+                    <span class="text-xs text-green-800 font-bold uppercase">Benar</span>
+                </div>
+                <div class="bg-red-50 p-4 rounded-xl border border-red-100">
+                    <span class="block text-2xl font-bold text-red-600" id="wrong-count">0</span>
+                    <span class="text-xs text-red-800 font-bold uppercase">Salah</span>
+                </div>
+            </div>
+
+            <button onclick="location.reload()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl shadow-md transition-transform hover:scale-105">
+                Ulangi Latihan 🔄
+            </button>
+        </div>
+
+    </main>
+
+    <footer class="text-center py-6 text-slate-400 text-sm">
+        <p>&copy; 2025 Simulasi TKA SMP - Educational Purpose Only</p>
+    </footer>
+
+    <script>
+        // --- DATA SOAL (DATABASE) ---
+        const quizData = [
+            {
+                type: "NUMERASI",
+                question: "Seorang pedagang telur ingin mengemas telur dengan standar rata-rata berat per butir 55 gram. Dalam satu kemasan isi 10, saat ini sudah ada: 1 telur besar (65g), 5 telur sedang (55g), dan 2 telur kecil (45g). Ia harus menambah 2 butir lagi. Kombinasi mana yang tepat agar rata-rata pas 55 gram?",
+                options: [
+                    "2 butir telur sedang (55g)",
+                    "1 butir telur sedang (55g) & 1 butir telur besar (65g)",
+                    "2 butir telur kecil (45g)",
+                    "1 butir telur kecil (45g) & 1 butir telur besar (65g)"
+                ],
+                correct: 1, // Index of correct answer (0-based)
+                rationale: "Target berat total 10 butir = 10 x 55g = 550g. <br>Berat saat ini (8 butir): 65 + (5x55) + (2x45) = 65 + 275 + 90 = 430g. <br>Kekurangan: 550g - 430g = 120g. <br>Kombinasi yang pas: 1 sedang (55g) + 1 besar (65g) = 120g."
+            },
+            {
+                type: "LITERASI",
+                question: "\"Hutan mangrove melindungi pantai dari abrasi dan menjadi tempat pemijahan ikan. Alih fungsi lahan menjadi tambak mengancam ekosistem ini.\" Apa dampak logis jika mangrove terus berkurang?",
+                options: [
+                    "Populasi ikan meningkat pesat tanpa akar penghalang",
+                    "Garis pantai semakin maju ke arah laut",
+                    "Risiko abrasi meningkat dan populasi ikan menurun",
+                    "Air laut menjadi jernih seketika"
+                ],
+                correct: 2,
+                rationale: "Teks menyebutkan dua fungsi utama: menahan abrasi dan tempat pemijahan. Jika hilang, maka abrasi tak tertahan (meningkat) dan ikan kehilangan tempat berkembang biak (populasi turun)."
+            },
+            {
+                type: "SAINS (FISIKA)",
+                question: "Budi meletakkan sendok logam ke dalam air panas. Ujung sendok yang tidak tercelup ikut terasa panas. Peristiwa perpindahan kalor ini disebut...",
+                options: [
+                    "Konveksi",
+                    "Radiasi",
+                    "Konduksi",
+                    "Isolasi"
+                ],
+                correct: 2,
+                rationale: "Konduksi adalah perpindahan panas melalui zat padat (logam) tanpa disertai perpindahan partikel zat tersebut. Panas merambat dari ujung bawah ke atas sendok."
+            },
+            {
+                type: "NUMERASI",
+                question: "Toko memberikan diskon ganda: 50% + 20% (artinya didiskon 50% dulu, lalu hasilnya didiskon lagi 20%). Jika harga baju Rp200.000, berapa harga akhirnya?",
+                options: [
+                    "Rp60.000",
+                    "Rp80.000",
+                    "Rp100.000",
+                    "Rp130.000"
+                ],
+                correct: 1,
+                rationale: "Diskon I (50%): Rp200rb x 50% = Rp100rb (Sisa Rp100rb). <br>Diskon II (20% dari sisa): Rp100rb x 20% = Rp20rb. <br>Harga Akhir: Rp100rb - Rp20rb = Rp80.000."
+            },
+            {
+                type: "SOSIAL (EKONOMI)",
+                question: "Jika terjadi gagal panen sayuran secara massal akibat cuaca, namun permintaan pembeli tetap, apa yang terjadi pada harga pasar?",
+                options: [
+                    "Harga turun karena kualitas jelek",
+                    "Harga naik karena suplai berkurang (langka)",
+                    "Harga stabil karena diatur pemerintah",
+                    "Permintaan ikut turun drastis"
+                ],
+                correct: 1,
+                rationale: "Hukum Ekonomi: Jika Penawaran (Supply) turun drastis sedangkan Permintaan (Demand) tetap, maka harga akan NAIK karena barang menjadi langka."
+            },
+            {
+                type: "NUMERASI",
+                question: "Perhatikan pola bilangan: 2, 6, 12, 20, 30, ... Angka selanjutnya adalah?",
+                options: [
+                    "40",
+                    "42",
+                    "38",
+                    "50"
+                ],
+                correct: 1,
+                rationale: "Selisihnya bertingkat: 2 ke 6 (+4), 6 ke 12 (+6), 12 ke 20 (+8), 20 ke 30 (+10). <br>Maka selanjutnya ditambah 12. 30 + 12 = 42."
+            },
+            {
+                type: "LITERASI (KEWARGAAN)",
+                question: "Calon Ketua OSIS berkampanye: \"Saya akan menghapus PR dan meliburkan sekolah tiap Jumat.\" Apa kelemahan utama janji ini?",
+                options: [
+                    "Kurang menarik bagi siswa rajin",
+                    "Tidak realistis dan melanggar wewenang kurikulum",
+                    "Poster kurang berwarna",
+                    "Harusnya menjanjikan uang saku"
+                ],
+                correct: 1,
+                rationale: "Ketua OSIS tidak memiliki wewenang (otoritas) untuk mengubah kebijakan kurikulum nasional atau jam sekolah. Janji ini tidak masuk akal secara aturan."
+            },
+            {
+                type: "NUMERASI",
+                question: "Akuarium balok (P=60cm, L=40cm, T=50cm) diisi air SETENGAHNYA. Berapa liter air di dalamnya? (1 liter = 1.000 cm³)",
+                options: [
+                    "60 Liter",
+                    "120 Liter",
+                    "12 Liter",
+                    "6 Liter"
+                ],
+                correct: 0,
+                rationale: "Volume total = 60 x 40 x 50 = 120.000 cm³. <br>Diisi setengah = 60.000 cm³. <br>Konversi ke liter (bagi 1000) = 60 Liter."
+            },
+            {
+                type: "SAINS (BIOLOGI)",
+                question: "Rantai makanan: Padi -> Tikus -> Ular -> Elang. Jika petani membasmi ular habis-habisan, apa akibatnya pada padi?",
+                options: [
+                    "Padi tumbuh subur",
+                    "Padi rusak dimakan hama tikus yang meledak",
+                    "Elang bertambah banyak",
+                    "Tidak ada efek"
+                ],
+                correct: 1,
+                rationale: "Ular adalah predator tikus. Jika ular hilang, populasi tikus tidak terkendali. Tikus akan memakan padi lebih banyak, menyebabkan kerusakan panen."
+            },
+            {
+                type: "NUMERASI (ALJABAR)",
+                question: "Tentukan nilai x dari persamaan: 3x + 5 = 14",
+                options: [
+                    "3",
+                    "9",
+                    "4",
+                    "-3"
+                ],
+                correct: 0,
+                rationale: "3x + 5 = 14 <br>3x = 14 - 5 <br>3x = 9 <br>x = 3."
+            }
+        ];
+
+        // --- GAME LOGIC ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctAnswersCount = 0;
+        let isAnswered = false;
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const timerDisplay = document.getElementById('timer-display');
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            timerDisplay.classList.remove('hidden');
+            
+            // Reset Game State
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswersCount = 0;
+            
+            renderQuestion();
+            startTimer();
+        }
+
+        function renderQuestion() {
+            isAnswered = false;
+            const q = quizData[currentQuestionIndex];
+            
+            // Update UI Elements
+            document.getElementById('question-counter').innerText = `Soal ${currentQuestionIndex + 1}/${quizData.length}`;
+            document.getElementById('score-counter').innerText = `Skor: ${score}`;
+            document.getElementById('progress-bar').style.width = `${((currentQuestionIndex) / quizData.length) * 100}%`;
+            
+            // Set Subject Tag Color based on subject
+            const tag = document.getElementById('subject-tag');
+            tag.innerText = q.type;
+            if(q.type.includes('NUMERASI')) tag.className = "inline-block px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-700 mb-3";
+            else if(q.type.includes('SAINS')) tag.className = "inline-block px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 mb-3";
+            else if(q.type.includes('SOSIAL')) tag.className = "inline-block px-3 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-700 mb-3";
+            else tag.className = "inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700 mb-3";
+
+            document.getElementById('question-text').innerText = q.question;
+            
+            // Hide feedback
+            document.getElementById('feedback-area').classList.add('hidden');
+
+            // Render Options
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = ''; // Clear previous options
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = `option-card w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:bg-blue-50 hover:border-blue-300 font-medium text-slate-700 transition-all`;
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex, btnElement) {
+            if (isAnswered) return; // Prevent multiple clicks
+            isAnswered = true;
+
+            const q = quizData[currentQuestionIndex];
+            const options = document.getElementById('options-container').children;
+
+            // Disable all buttons styling
+            for (let btn of options) {
+                btn.classList.add('disabled', 'cursor-not-allowed', 'opacity-70');
+                btn.onclick = null;
+            }
+
+            // Check correctness
+            if (selectedIndex === q.correct) {
+                // CORRECT
+                btnElement.classList.remove('border-slate-200', 'hover:bg-blue-50', 'hover:border-blue-300', 'opacity-70');
+                btnElement.classList.add('bg-green-100', 'border-green-500', 'text-green-800', 'ring-2', 'ring-green-200');
+                score += 10;
+                correctAnswersCount++;
+                document.getElementById('feedback-title').innerText = "Benar! 🎉";
+                document.getElementById('feedback-title').className = "font-bold text-green-700 mb-1";
+            } else {
+                // WRONG
+                btnElement.classList.remove('border-slate-200', 'hover:bg-blue-50', 'hover:border-blue-300', 'opacity-70');
+                btnElement.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+                
+                // Highlight the correct one
+                const correctBtn = options[q.correct];
+                correctBtn.classList.remove('border-slate-200', 'opacity-70');
+                correctBtn.classList.add('bg-green-50', 'border-green-500', 'text-green-800');
+
+                document.getElementById('feedback-title').innerText = "Kurang Tepat.";
+                document.getElementById('feedback-title').className = "font-bold text-red-600 mb-1";
+            }
+
+            // Update Score Display
+            document.getElementById('score-counter').innerText = `Skor: ${score}`;
+
+            // Show Feedback
+            document.getElementById('feedback-text').innerHTML = q.rationale;
+            document.getElementById('feedback-area').classList.remove('hidden');
+            document.getElementById('feedback-area').classList.add('fade-in');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            quizScreen.classList.add('hidden');
+            timerDisplay.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('correct-count').innerText = correctAnswersCount;
+            document.getElementById('wrong-count').innerText = quizData.length - correctAnswersCount;
+
+            const msg = document.getElementById('result-message');
+            const title = document.getElementById('result-title');
+
+            if (score >= 80) {
+                title.innerText = "Luar Biasa! 🌟";
+                msg.innerText = "Kamu sangat siap menghadapi TKA. Pertahankan prestasimu!";
+            } else if (score >= 50) {
+                title.innerText = "Cukup Bagus! 👍";
+                msg.innerText = "Kamu sudah paham dasar-dasarnya, tapi perlu sedikit lagi latihan.";
+            } else {
+                title.innerText = "Tetap Semangat! 💪";
+                msg.innerText = "Jangan menyerah. Pelajari lagi pembahasannya dan coba lagi ya.";
+            }
+        }
+
+        // --- TIMER LOGIC (Simple Count Up) ---
+        let seconds = 0;
+        let timerInterval;
+
+        function startTimer() {
+            seconds = 0;
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                seconds++;
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                timerDisplay.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+    </script>
+</body>
+</html>
